@@ -1059,6 +1059,12 @@ class PodcastProcessor:
         removed_segments: list[tuple[float, float]],
         language: str | None,
     ) -> str | None:
+        """AI summary for the episode description (per-feed option).
+
+        Built from the stored transcript without the ad windows that were cut,
+        so it matches the audio the listener gets. None when the post has no
+        transcript or the summary fails (summarize_transcript only logs errors).
+        """
         segments = (
             self.db_session.query(TranscriptSegment)
             .filter_by(post_id=post_id)
@@ -1080,6 +1086,7 @@ class PodcastProcessor:
 
     @staticmethod
     def _polish_options(feed: Any | None) -> PolishOptions:
+        """Per-feed audio polish: trim long pauses, normalize loudness (both off by default)."""
         if feed is None:
             return PolishOptions()
         return PolishOptions(

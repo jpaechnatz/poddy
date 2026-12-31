@@ -25,6 +25,7 @@ def _host_matches(host: str, patterns: list[str]) -> bool:
 
 
 def _redact_proxy(proxy: str) -> str:
+    """The proxy URL for log lines, with user name and password replaced by ***."""
     parts = urlsplit(proxy)
     if parts.username or parts.password:
         return f"{parts.scheme}://***@{parts.hostname}:{parts.port}"

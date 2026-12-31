@@ -87,6 +87,7 @@ def recalculate_chapter_times(
 def _inside_any(
     start_ms: int, end_ms: int, windows: list[tuple[float, float]] | None
 ) -> bool:
+    """Whether start_ms..end_ms lies entirely inside one removed window (given in seconds)."""
     return any(
         round(w_start * 1000) <= start_ms and end_ms <= round(w_end * 1000)
         for w_start, w_end in windows or []

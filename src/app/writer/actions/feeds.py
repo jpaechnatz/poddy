@@ -300,6 +300,11 @@ def mark_backlog_seen_action(params: dict[str, Any]) -> dict[str, Any]:
 
 
 def _unwhitelist_unprocessed(feed: Feed, should_unwhitelist: Any) -> list[str]:
+    """Un-whitelist the feed's not yet processed posts that match the predicate.
+
+    Returns their GUIDs. Processed posts keep their whitelist flag, so episodes
+    that are already ad-free stay in the feed.
+    """
     candidates = Post.query.filter(
         Post.feed_id == feed.id,
         Post.whitelisted.is_(True),

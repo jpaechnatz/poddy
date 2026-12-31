@@ -1446,6 +1446,8 @@ def get_post_transcript_srt(p_guid: str) -> ResponseReturnValue:
 
 
 def _processed_post_chapters(p_guid: str) -> list[Any] | None:
+    """Chapters of the processed audio, or None if the post is unknown,
+    not whitelisted, not processed yet or has no chapters."""
     post = Post.query.filter_by(guid=p_guid).first()
     if post is None or not post.whitelisted or not post.processed_audio_path:
         return None

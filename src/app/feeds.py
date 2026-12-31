@@ -170,6 +170,11 @@ def _normalize_feed_text(value: str | None) -> str:
 
 
 def _render_summary_html(post: Post) -> str:
+    """The AI summary as HTML for the feed's episode description.
+
+    Lines starting with "- ", "* " or "• " become a list, other lines become
+    paragraphs; all text is escaped. Empty when the post has no summary.
+    """
     summary = str(getattr(post, "summary", None) or "").strip()
     if not summary:
         return ""
