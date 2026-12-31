@@ -35,8 +35,10 @@ Zuerst lesen, in dieser Reihenfolge:
 - **Tests und Lint** nur über `./scripts/ci.sh`; das Skript formatiert Dateien
   um, danach `git status` prüfen. Datenbank-Schreibzugriffe nur über den
   Writer (`writer_client.action()`), nie `db.session.commit()` direkt.
-- **Verhalten geändert → Test dazu.** Jeder Fork-Test beginnt mit einem
-  Docstring, der sagt, was er absichert; neue Tests ebenso.
+- **Verhalten geändert → Test dazu.** Jede vom Fork angelegte Testdatei
+  beginnt mit einem Docstring, der sagt, was sie absichert; neue Testdateien
+  ebenso. Einzelne Tests bekommen einen Kommentar, wenn ihr Name nicht
+  erklärt, warum es sie gibt (z. B. ein Vorfall oder eine Eigenheit einer App).
 - **Abhängigkeiten** immer in beiden Lockfiles aktualisieren: `uv.lock` (volles
   Image) und `uv.lite.lock` (lite-Image, das in Produktion läuft).
   `src/tests/test_lockfiles.py` schlägt fehl, wenn die lite-Datei hinterherhinkt.
@@ -47,19 +49,20 @@ Zuerst lesen, in dieser Reihenfolge:
 ## 2. Was der Fork hinzufügt
 
 Die Funktionen für Nutzer stehen in der [`README.md`](../README.md). Hier
-die Zuordnung zu Code (Pfade unter `src/`) und Tests (unter `src/tests/`):
+die Zuordnung zu Code und Tests. Code-Pfade ohne Präfix liegen unter `src/`,
+Tests unter `src/tests/`; `compose.pi.yml` und `Dockerfile` liegen im Wurzelverzeichnis.
 
 | Funktion | Code (Fork-eigen fett) | Tests |
 |---|---|---|
-| Kapitel bleiben nach Schnitten korrekt, Cover/ID3 bleiben | `podcast_processor/chapter_writer.py`, `chapter_reader.py`, **`id3_metadata.py`** | `test_chapter_retention.py`, `test_chapter_writer.py`, `test_id3_metadata.py` |
+| Kapitel bleiben nach Schnitten korrekt, Cover/ID3 bleiben | `podcast_processor/chapter_writer.py`, `podcast_processor/chapter_reader.py`, **`podcast_processor/id3_metadata.py`** | `test_chapter_retention.py`, `test_chapter_writer.py`, `test_id3_metadata.py` |
 | Kapitel als JSON (`podcast:chapters`) | **`app/chapters_json.py`**, `app/routes/post_routes.py` | `test_chapters_json.py` |
 | Transkripte im Feed (WebVTT/SRT, an Schnitte angepasst) | **`app/transcript_vtt.py`**, `app/feeds.py` | `test_transcript_vtt.py`, `test_episode_extras.py` |
-| KI-Zusammenfassung in der Beschreibung | **`podcast_processor/episode_extras.py`**, `podcast_processor.py` | `test_episode_extras.py`, `test_provider_cost.py` |
+| KI-Zusammenfassung in der Beschreibung | **`podcast_processor/episode_extras.py`**, `podcast_processor/podcast_processor.py` | `test_episode_extras.py`, `test_provider_cost.py` |
 | Pausen kürzen, Lautheit −16 LUFS | **`podcast_processor/audio_polish.py`** | `test_audio_polish.py` |
 | Titel-Filter (Folgen ausschließen) | `app/episode_filters.py`, `app/writer/actions/feeds.py` | `test_episode_filter.py` |
-| Eigenwerbung wie Werbung schneiden | `podcast_processor/prompt.py`, `ad_classifier.py` | `test_cut_self_promo.py` |
+| Eigenwerbung wie Werbung schneiden | `podcast_processor/prompt.py`, `podcast_processor/ad_classifier.py` | `test_cut_self_promo.py` |
 | Kapitel-Modus mit Rückfall auf KI | `podcast_processor/podcast_processor.py` | `test_chapter_strategy_fallback.py` |
-| Schnitte in untranskribierte Lücken erweitern, Grenzen nicht zu knapp | `podcast_processor/audio_processor.py`, `ad_classifier.py` | `test_refinement_cut_window.py` |
+| Schnitte in untranskribierte Lücken erweitern, Grenzen nicht zu knapp | `podcast_processor/audio_processor.py`, `podcast_processor/ad_classifier.py` | `test_refinement_cut_window.py` |
 | Downloads über einen Proxy (z. B. Heimanschluss) | `podcast_processor/podcast_downloader.py` | `test_download_proxy.py` |
 | Signierte Download-Links (Patreon) bleiben aktuell | `app/feeds.py`, `app/writer/actions/feeds.py` | `test_signed_download_url.py` |
 | Feed-Cache: kein 304 nach fertiger Verarbeitung, Formatversion | `app/routes/feed_routes.py` (`FEED_RENDER_VERSION`), `app/feeds.py` | `test_feed_etag_processing.py`, `test_feed_render_version.py` |
@@ -68,10 +71,10 @@ die Zuordnung zu Code (Pfade unter `src/`) und Tests (unter `src/tests/`):
 | Rückstand als gesehen markieren, Archiv-Folgen bei neuen Feeds | `app/writer/actions/feeds.py`, `app/feeds.py` | `test_mark_backlog_seen.py`, `test_archive_episode_count.py` |
 | OpenRouter mit einem Key, Kosten vom Anbieter | `app/config_store.py`, `podcast_processor/llm_model_call_utils.py` | `test_openrouter_preset.py`, `test_provider_cost.py` |
 | Transkription: Sprache „auto“, Wiederholung abgelehnter Stücke | `podcast_processor/transcribe.py` | `test_transcribe_language.py`, `test_transcribe_retry.py` |
-| Hinter mehreren Proxys (`PODLY_TRUSTED_PROXY=*`) | `src/main.py` | `test_main_proxy_scheme.py` |
+| Hinter mehreren Proxys (`PODLY_TRUSTED_PROXY=*`) | `main.py` | `test_main_proxy_scheme.py` |
 | Logzeilen zur Fehlersuche | verteilt | `test_diagnostic_logging.py`, `test_robustness.py` |
 | Lite-Image, Raspberry Pi, zweite Bind-Adresse | **`compose.pi.yml`**, `Dockerfile` | `test_lockfiles.py` |
-| Migrationen (siehe Abschnitt 3) | `src/migrations/versions/` | `test_migrations.py`, **`test_migrations_upgrade.py`** |
+| Migrationen (siehe Abschnitt 3) | `migrations/versions/`, **`scripts/check_migrations.py`** (Wurzelverzeichnis) | `test_migrations.py`, **`test_migrations_upgrade.py`** |
 
 Die vollständige Liste der Fork-Änderungen liefert jederzeit:
 
@@ -133,8 +136,9 @@ uv sync --extra dev
 4. **Auf Doppelungen prüfen**, auch ohne Konflikt. Gits Auto-Merge hat schon
    Spalten, TypeScript-Felder, JSON-Keys und UI-Felder doppelt eingefügt
    (Upstream 2.11.0). Für jedes neue Feld zählen, ob es so oft vorkommt
-   wie bei Upstream:
-   `git grep -c <feldname> HEAD` mit `git grep -c <feldname> upstream/main` vergleichen.
+   wie bei Upstream: `git grep -c <feldname>` (Arbeitsverzeichnis, also das
+   Merge-Ergebnis; `HEAD` ist vor dem Commit noch der alte Stand) mit
+   `git grep -c <feldname> upstream/main` vergleichen.
 5. **Alembic-Köpfe prüfen:** `uv run python scripts/check_migrations.py`
    meldet `expected one alembic head, found [...]`, wenn Upstream eine eigene
    Migration mitbringt. Dann braucht es eine **leere Merge-Revision**, nur mit OK des
@@ -174,6 +178,7 @@ den Dateien aus Abschnitt 7. Alle Befehle im Checkout auf dem Server:
 
 ```bash
 git status --short          # muss leer sein; Server-Einstellungen gehören in .env, nicht in compose.pi.yml
+git stash list              # muss leer sein; sonst erst klären, was dort liegt
 git fetch origin main
 git diff --name-only HEAD origin/main -- src/migrations   # nicht leer = Migrationen dabei
 
