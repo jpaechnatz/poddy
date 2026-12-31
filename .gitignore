@@ -59,6 +59,9 @@ config/config.yml
 **/*.sqlite-*
 .DS_Store
 src/instance/data/*
+# Poddy: everything a running instance writes (database, rotated logs such as
+# app.log.1, config) stays out of git, so `git status` on a server stays clean.
+src/instance/
 
 # Frontend build logs
 frontend-build.log

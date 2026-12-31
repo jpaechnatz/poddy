@@ -77,6 +77,8 @@ Im Kapitel-Modus ohne Transkript fallen gar keine API-Kosten an.
 ## Mitmachen
 
 Lokale Einrichtung, Tests und Konventionen: [docs/contributors.md](docs/contributors.md).
+Pflege des Forks (Upstream-Updates, Deploy, Stolperfallen), auch für KI-Agents:
+[docs/wartung.md](docs/wartung.md).
 
 ## Lizenz
 

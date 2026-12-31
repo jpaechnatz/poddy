@@ -115,6 +115,11 @@ def _parse_optional_feed_string(
     payload: dict[str, Any],
     field_name: str,
 ) -> tuple[object, ResponseReturnValue | None]:
+    """Read an optional string setting from a feed settings payload.
+
+    Returns (_MISSING, None) when the field is absent (keep the setting), the
+    value (a string, or None to clear it), or a 400 response for another type.
+    """
     if field_name not in payload:
         return _MISSING, None
 
@@ -801,6 +806,7 @@ def _refresh_feed_background(app: Flask, feed_id: int) -> None:
 
 
 def _refresh_feed_in_app_context(app: Flask, feed_id: int) -> None:
+    """Refresh one feed and enqueue its jobs; runs in a thread, so errors are only logged."""
     with app.app_context():
         feed = db.session.get(Feed, feed_id)
         if not feed:
@@ -830,6 +836,10 @@ _refresh_all_lock = Lock()
 
 
 def _refresh_all_feeds_background(app: Flask) -> None:
+    """Thread body for "refresh all": refresh every feed, enqueue jobs, log the result.
+
+    Always releases _refresh_all_lock, which refresh_all_feeds_endpoint acquired.
+    """
     try:
         with app.app_context():
             result = get_jobs_manager().start_refresh_all_feeds(

@@ -50,3 +50,7 @@ Use tmux for long-running processes. Optional: `PODLY_DISABLE_SCHEDULER=1` reduc
 ### Secrets
 
 Real transcription/LLM processing needs `.env.local` (copy from `.env.local.example`, e.g. `GROQ_API_KEY`). Developer-mode integration tests do not require API keys.
+
+## Poddy fork
+
+This repository is Poddy, a fork of Podly Pure Podcasts. Before changing anything, read `docs/wartung.md` (German): fork rules, which files and tests belong to the fork, the upstream-merge and deploy procedures, and what deliberately lives outside this public repository.

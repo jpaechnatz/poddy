@@ -272,6 +272,11 @@ class OpenAIWhisperTranscriber(Transcriber):
     def _request_segments(
         self, chunk_path: str, language: str
     ) -> list[TranscriptionSegment] | None:
+        """Send one chunk to the transcription API.
+
+        Returns the segments, or None when the provider answered without segment
+        timestamps (some ignore verbose_json); the caller retries in that case.
+        """
         with open(chunk_path, "rb") as f:
             self.logger.info(
                 "[WHISPER_API_CALL] Sending chunk to API: %s (timeout=%ds)",

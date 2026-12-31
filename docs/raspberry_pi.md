@@ -297,10 +297,23 @@ sudo rm -f /etc/logrotate.d/poddy
 
 ## Updates und Backup
 
+Alle Daten (Datenbank, Audio, Logs) liegen in `src/instance/`. Ein Backup davon
+reicht, um Poddy wiederherzustellen. Vor einem Update mit Datenbank-Migrationen
+ist es Pflicht, sonst empfohlen:
+
 ```bash
+docker compose -f compose.pi.yml stop
+sudo tar czf ~/poddy-instance-$(date +%F).tgz src/instance
 git pull
-docker compose -f compose.pi.yml up -d --build
+docker compose -f compose.pi.yml up -d --build --force-recreate
+docker compose -f compose.pi.yml ps
 ```
 
-Alle Daten (Datenbank, Audio, Logs) liegen in `src/instance/`. Ein Backup davon
-reicht, um Poddy wiederherzustellen.
+`--force-recreate` sorgt dafür, dass der Container wirklich mit dem neuen Image
+startet. Steht bei `ps` unter IMAGE `sha256:…` statt
+`podly-pure-podcasts:pi-lite`, läuft noch das alte. Nach etwa einer Minute
+sollte der Status „healthy“ lauten. Migrationen zeigt
+`docker compose -f compose.pi.yml logs --tail 300 | grep "Running upgrade"`.
+
+Ausführliche Prüfung, Rücksprung auf den alten Stand und bekannte Probleme:
+[docs/wartung.md](wartung.md), Abschnitte 5 und 6.
